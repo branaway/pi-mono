@@ -274,9 +274,12 @@ export class AgentInterface extends LitElement {
 		}
 		return html`
 			<div class="flex flex-col gap-3">
-				<!-- Stable messages list - won't re-render during streaming -->
+				<!-- Stable messages list. Pass a FRESH array so the .messages binding's
+				     identity check fires (the agent mutates state.messages in place);
+				     drop the in-flight last message during streaming to avoid duplicate
+				     rendering (it's shown by the streaming container). -->
 				<message-list
-					.messages=${this.session.state.messages}
+					.messages=${state.isStreaming ? this.session.state.messages.slice(0, -1) : this.session.state.messages.slice()}
 					.tools=${state.tools}
 					.pendingToolCalls=${this.session ? this.session.state.pendingToolCalls : new Set<string>()}
 					.isStreaming=${state.isStreaming}

@@ -525,6 +525,9 @@ export class Agent {
 
 			case "agent_end":
 				this._state.streamingMessage = undefined;
+				// 在通知监听器之前就把 isStreaming 置为 false：否则 UI 在 agent_end 渲染时
+				// 仍读到 true，会把刚完成的消息排除在稳定列表外，且之后不再有渲染。
+				this._state.isStreaming = false;
 				break;
 		}
 
